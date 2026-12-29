@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Zero-dependency structural validator for familyTree.json.
 
+Supports both the minimal data-contract schema and extended archival trees
+(nested name objects, inline source citations, parentFamilyId/childIds aliases,
+and affectedPersonIds conflict arrays).
+
 Checks IDs, family references, cycles, chronology sanity, confidence tiers,
 source/conflict links, and living-person privacy flags.
 NOTE: Structural validation does NOT verify historical truth.
@@ -25,6 +29,56 @@ def get_year(event: Any) -> int | None:
     return None
 
 
+def has_person_name(person: dict[str, Any]) -> bool:
+    name = person.get("name")
+    if isinstance(name, str):
+        return bool(name.strip())
+    if isinstance(name, dict):
+        return any(
+            isinstance(name.get(k), str) and name.get(k).strip()
+            for k in ("full", "display", "given", "surname")
+        )
+    return bool(person.get("displayName"))
+
+
+def extract_source_ids(items: Any) -> list[str]:
+    if not isinstance(items, list):
+        return []
+    out: list[str] = []
+    for item in items:
+        if isinstance(item, str):
+            out.append(item)
+        elif isinstance(item, dict):
+            sid = item.get("sourceId") or item.get("id")
+            if isinstance(sid, str):
+                out.append(sid)
+    return out
+
+
+def index_sources(raw_sources: Any) -> set[str]:
+    if isinstance(raw_sources, dict):
+        return set(raw_sources.keys())
+    if isinstance(raw_sources, list):
+        return {
+            str(s["id"])
+            for s in raw_sources
+            if isinstance(s, dict) and isinstance(s.get("id"), str)
+        }
+    return set()
+
+
+def get_parent_family_id(person: dict[str, Any]) -> str | None:
+    return person.get("parentsFamilyId") or person.get("parentFamilyId")
+
+
+def get_children_ids(family: dict[str, Any]) -> list[str]:
+    children = family.get("childrenIds")
+    if isinstance(children, list):
+        return children
+    alt = family.get("childIds")
+    return alt if isinstance(alt, list) else []
+
+
 def validate_tree(data: dict[str, Any]) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -38,9 +92,9 @@ def validate_tree(data: dict[str, Any]) -> tuple[list[str], list[str]]:
     meta = data["metadata"]
     persons: dict[str, Any] = data["persons"]
     families: dict[str, Any] = data["families"]
-    sources: dict[str, Any] = data.get("sources", {})
+    source_ids = index_sources(data.get("sources", {}))
     conflicts: list[dict[str, Any]] = data.get("conflicts", [])
-    candidates: dict[str, Any] = data.get("candidates", {})
+    candidates: Any = data.get("candidates", {})
 
     proband_id = meta.get("probandId")
     if proband_id and proband_id not in persons:
@@ -50,7 +104,7 @@ def validate_tree(data: dict[str, Any]) -> tuple[list[str], list[str]]:
     for pid, p in persons.items():
         if p.get("id") != pid:
             errors.append(f"Person key '{pid}' does not match id '{p.get('id')}'")
-        if not p.get("name"):
+        if not has_person_name(p):
             errors.append(f"Person '{pid}' missing name")
         if p.get("sex") not in VALID_SEX:
             warnings.append(f"Person '{pid}' has unexpected sex '{p.get('sex')}'")
@@ -61,16 +115,16 @@ def validate_tree(data: dict[str, Any]) -> tuple[list[str], list[str]]:
             warnings.append(f"Person '{pid}' missing boolean 'isLiving' privacy flag")
 
         # Parent/spouse family refs
-        pfam = p.get("parentsFamilyId")
+        pfam = get_parent_family_id(p)
         if pfam is not None and pfam not in families:
-            errors.append(f"Person '{pid}' parentsFamilyId '{pfam}' not in families")
+            errors.append(f"Person '{pid}' parent family '{pfam}' not in families")
         for sfam in p.get("spouseFamilyIds", []):
             if sfam not in families:
                 errors.append(f"Person '{pid}' spouseFamilyId '{sfam}' not in families")
 
-        # Source refs
-        for sid in p.get("sources", []):
-            if sid not in sources:
+        # Source refs (supports string IDs or inline citation objects)
+        for sid in extract_source_ids(p.get("sources")):
+            if source_ids and sid not in source_ids:
                 errors.append(f"Person '{pid}' references unknown source '{sid}'")
 
         # Privacy check for living people
@@ -78,9 +132,10 @@ def validate_tree(data: dict[str, Any]) -> tuple[list[str], list[str]]:
             birth = p.get("birth")
             if isinstance(birth, dict) and isinstance(birth.get("date"), dict):
                 raw = str(birth["date"].get("raw", ""))
-                if len(raw) >= 8 and any(sep in raw for sep in ("-", "/")):
+                is_masked = bool(p.get("privacyMasked")) or "masked" in raw.lower()
+                if not is_masked and len(raw) >= 8 and any(sep in raw for sep in ("-", "/")):
                     warnings.append(
-                        f"Privacy notice: living person '{pid}' has an exact birth date ('{raw}'). "
+                        f"Privacy notice: living person '{pid}' has an unmasked exact birth date ('{raw}'). "
                         "Mask it before public/offline sharing."
                     )
 
@@ -102,11 +157,11 @@ def validate_tree(data: dict[str, Any]) -> tuple[list[str], list[str]]:
             errors.append(f"Family '{fid}' wifeId '{wid}' not in persons")
         if f.get("confidence") not in VALID_TIERS:
             warnings.append(f"Family '{fid}' has invalid/missing confidence '{f.get('confidence')}'")
-        for sid in f.get("sources", []):
-            if sid not in sources:
+        for sid in extract_source_ids(f.get("sources")):
+            if source_ids and sid not in source_ids:
                 errors.append(f"Family '{fid}' references unknown source '{sid}'")
 
-        for cid in f.get("childrenIds", []):
+        for cid in get_children_ids(f):
             if cid not in persons:
                 errors.append(f"Family '{fid}' child '{cid}' not in persons")
                 continue
@@ -134,7 +189,7 @@ def validate_tree(data: dict[str, Any]) -> tuple[list[str], list[str]]:
         if pid in visited:
             return False
         visiting.add(pid)
-        pfam = persons[pid].get("parentsFamilyId")
+        pfam = get_parent_family_id(persons[pid])
         if pfam and pfam in families:
             fam = families[pfam]
             for parent_id in (fam.get("husbandId"), fam.get("wifeId")):
@@ -151,21 +206,32 @@ def validate_tree(data: dict[str, Any]) -> tuple[list[str], list[str]]:
             break
 
     # Validate conflicts
-    for c in conflicts:
-        cid = c.get("id", "<unnamed>")
-        pid = c.get("personId")
-        if pid and pid not in persons:
-            errors.append(f"Conflict '{cid}' references unknown person '{pid}'")
+    if isinstance(conflicts, list):
+        for c in conflicts:
+            if not isinstance(c, dict):
+                continue
+            cid = c.get("id", "<unnamed>")
+            pids: list[str] = []
+            if isinstance(c.get("personId"), str):
+                pids.append(c["personId"])
+            if isinstance(c.get("affectedPersonIds"), list):
+                pids.extend(x for x in c["affectedPersonIds"] if isinstance(x, str))
+            for pid in pids:
+                if pid not in persons and not (isinstance(candidates, dict) and pid in candidates):
+                    errors.append(f"Conflict '{cid}' references unknown person '{pid}'")
 
     # Validate quarantined candidates
-    for cand_id, cand in candidates.items():
-        if cand.get("confidence") in {"proven"}:
-            warnings.append(
-                f"Candidate '{cand_id}' is marked 'proven' but still quarantined in candidates"
-            )
-        target = cand.get("proposedLinkTo")
-        if target and target not in persons:
-            warnings.append(f"Candidate '{cand_id}' proposedLinkTo '{target}' not in persons")
+    if isinstance(candidates, dict):
+        for cand_id, cand in candidates.items():
+            if not isinstance(cand, dict):
+                continue
+            if cand.get("confidence") == "proven":
+                warnings.append(
+                    f"Candidate '{cand_id}' is marked 'proven' but still quarantined in candidates"
+                )
+            target = cand.get("proposedLinkTo")
+            if isinstance(target, str) and target not in persons:
+                warnings.append(f"Candidate '{cand_id}' proposedLinkTo '{target}' not in persons")
 
     return errors, warnings
 
@@ -182,12 +248,14 @@ def main() -> int:
         return 2
 
     errors, warnings = validate_tree(data)
+    raw_sources = data.get("sources", {})
+    raw_cands = data.get("candidates", {})
     counts = {
         "persons": len(data.get("persons", {})),
         "families": len(data.get("families", {})),
-        "sources": len(data.get("sources", {})),
+        "sources": len(raw_sources) if isinstance(raw_sources, (dict, list)) else 0,
         "conflicts": len(data.get("conflicts", [])),
-        "candidates": len(data.get("candidates", {})),
+        "candidates": len(raw_cands) if isinstance(raw_cands, (dict, list)) else 0,
     }
     print(f"Validated {path} — {counts}")
     for w in warnings:
