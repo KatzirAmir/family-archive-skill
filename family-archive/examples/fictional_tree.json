@@ -1,0 +1,203 @@
+{
+  "metadata": {
+    "title": "Example Fictional Family Tree",
+    "probandId": "I1",
+    "generatedAt": "2026-12-28T00:00:00Z",
+    "schemaVersion": "1.0.0",
+    "counts": {
+      "totalPeople": 7,
+      "candidateNodes": 1,
+      "livingPeople": 1,
+      "families": 4,
+      "sources": 2,
+      "conflicts": 1
+    },
+    "branches": [
+      { "id": "paternal", "label": "Paternal (Example)", "regions": ["Vilna", "Haifa"] },
+      { "id": "maternal", "label": "Maternal (Example)", "regions": ["Cluj", "Vienna"] }
+    ],
+    "confidenceTiers": ["proven", "strong", "moderate", "speculative"]
+  },
+  "persons": {
+    "I1": {
+      "id": "I1",
+      "ahnentafel": 1,
+      "ahnentafelNumbers": [1],
+      "name": "Noam Example",
+      "hebrewName": "נועם דוגמה",
+      "sex": "M",
+      "generation": 1,
+      "branch": "paternal",
+      "branches": ["paternal", "maternal"],
+      "isYdnaLine": true,
+      "isLiving": true,
+      "confidence": "proven",
+      "birth": { "date": { "raw": "1998", "year": 1998, "qualifier": null }, "place": { "display": "Haifa, Israel", "town": "Haifa", "region": null, "country": "Israel" } },
+      "death": null,
+      "parentsFamilyId": "F1",
+      "spouseFamilyIds": [],
+      "towns": ["Haifa"],
+      "sources": []
+    },
+    "I2": {
+      "id": "I2",
+      "ahnentafel": 2,
+      "ahnentafelNumbers": [2],
+      "name": "Avi Example",
+      "sex": "M",
+      "generation": 2,
+      "branch": "paternal",
+      "branches": ["paternal"],
+      "isYdnaLine": true,
+      "isLiving": false,
+      "confidence": "proven",
+      "birth": { "date": { "raw": "1960", "year": 1960, "qualifier": null }, "place": { "display": "Haifa, Israel", "town": "Haifa", "region": null, "country": "Israel" } },
+      "death": { "date": { "raw": "2020", "year": 2020, "qualifier": null }, "place": { "display": "Haifa, Israel", "town": "Haifa", "region": null, "country": "Israel" } },
+      "parentsFamilyId": "F2",
+      "spouseFamilyIds": ["F1"],
+      "towns": ["Haifa"],
+      "sources": ["S1"]
+    },
+    "I3": {
+      "id": "I3",
+      "ahnentafel": 3,
+      "ahnentafelNumbers": [3],
+      "name": "Tamar Sample",
+      "sex": "F",
+      "generation": 2,
+      "branch": "maternal",
+      "branches": ["maternal"],
+      "isYdnaLine": false,
+      "isLiving": false,
+      "confidence": "proven",
+      "birth": { "date": { "raw": "1962", "year": 1962, "qualifier": null }, "place": { "display": "Tel Aviv, Israel", "town": "Tel Aviv", "region": null, "country": "Israel" } },
+      "death": { "date": { "raw": "2022", "year": 2022, "qualifier": null }, "place": { "display": "Haifa, Israel", "town": "Haifa", "region": null, "country": "Israel" } },
+      "parentsFamilyId": null,
+      "spouseFamilyIds": ["F1"],
+      "towns": ["Tel Aviv", "Haifa"],
+      "sources": ["S1"]
+    },
+    "I4": {
+      "id": "I4",
+      "ahnentafel": 4,
+      "ahnentafelNumbers": [4],
+      "name": "Moshe Example",
+      "altNames": ["Movsha"],
+      "sex": "M",
+      "generation": 3,
+      "branch": "paternal",
+      "branches": ["paternal"],
+      "isYdnaLine": true,
+      "isLiving": false,
+      "confidence": "strong",
+      "birth": { "date": { "raw": "1928", "year": 1928, "qualifier": "ABT" }, "place": { "display": "Vilna, Poland", "town": "Vilna", "region": "Lita", "country": "Poland" } },
+      "death": { "date": { "raw": "1995", "year": 1995, "qualifier": null }, "place": { "display": "Haifa, Israel", "town": "Haifa", "region": null, "country": "Israel" } },
+      "parentsFamilyId": "F3",
+      "spouseFamilyIds": ["F2"],
+      "towns": ["Vilna", "Haifa"],
+      "sources": ["S1"]
+    },
+    "I5": {
+      "id": "I5",
+      "ahnentafel": 5,
+      "ahnentafelNumbers": [5],
+      "name": "Rivka Example",
+      "sex": "F",
+      "generation": 3,
+      "branch": "paternal",
+      "branches": ["paternal"],
+      "isYdnaLine": false,
+      "isLiving": false,
+      "confidence": "strong",
+      "birth": { "date": { "raw": "1930", "year": 1930, "qualifier": "ABT" }, "place": { "display": "Vilna, Poland", "town": "Vilna", "region": "Lita", "country": "Poland" } },
+      "death": { "date": { "raw": "2001", "year": 2001, "qualifier": null }, "place": { "display": "Haifa, Israel", "town": "Haifa", "region": null, "country": "Israel" } },
+      "parentsFamilyId": "F4",
+      "spouseFamilyIds": ["F2"],
+      "towns": ["Vilna", "Haifa"],
+      "sources": ["S1"]
+    },
+    "I8": {
+      "id": "I8",
+      "ahnentafel": 8,
+      "ahnentafelNumbers": [8, 10],
+      "name": "Yaakov Example",
+      "sex": "M",
+      "generation": 4,
+      "branch": "paternal",
+      "branches": ["paternal"],
+      "isYdnaLine": true,
+      "isLiving": false,
+      "confidence": "proven",
+      "birth": { "date": { "raw": "1898", "year": 1898, "qualifier": "ABT" }, "place": { "display": "Vilna, Russian Empire", "town": "Vilna", "region": "Lita", "country": "Russian Empire" } },
+      "death": { "date": { "raw": "1943", "year": 1943, "qualifier": null }, "place": { "display": "Vilna, Poland", "town": "Vilna", "region": "Lita", "country": "Poland" } },
+      "parentsFamilyId": null,
+      "spouseFamilyIds": ["F3", "F4"],
+      "towns": ["Vilna"],
+      "sources": ["S2"],
+      "notes": "Demonstrates pedigree collapse (ahnentafelNumbers [8, 10])."
+    },
+    "I9": {
+      "id": "I9",
+      "ahnentafel": 9,
+      "ahnentafelNumbers": [9, 11],
+      "name": "Chana Example",
+      "sex": "F",
+      "generation": 4,
+      "branch": "paternal",
+      "branches": ["paternal"],
+      "isYdnaLine": false,
+      "isLiving": false,
+      "confidence": "proven",
+      "birth": { "date": { "raw": "1900", "year": 1900, "qualifier": "ABT" }, "place": { "display": "Vilna, Russian Empire", "town": "Vilna", "region": "Lita", "country": "Russian Empire" } },
+      "death": { "date": { "raw": "1943", "year": 1943, "qualifier": null }, "place": { "display": "Vilna, Poland", "town": "Vilna", "region": "Lita", "country": "Poland" } },
+      "parentsFamilyId": null,
+      "spouseFamilyIds": ["F3", "F4"],
+      "towns": ["Vilna"],
+      "sources": ["S2"]
+    }
+  },
+  "families": {
+    "F1": { "id": "F1", "husbandId": "I2", "wifeId": "I3", "childrenIds": ["I1"], "confidence": "proven", "sources": ["S1"] },
+    "F2": { "id": "F2", "husbandId": "I4", "wifeId": "I5", "childrenIds": ["I2"], "confidence": "strong", "sources": ["S1"] },
+    "F3": { "id": "F3", "husbandId": "I8", "wifeId": "I9", "childrenIds": ["I4"], "confidence": "proven", "sources": ["S2"] },
+    "F4": { "id": "F4", "husbandId": "I8", "wifeId": "I9", "childrenIds": ["I5"], "confidence": "proven", "sources": ["S2"] }
+  },
+  "sources": {
+    "S1": {
+      "id": "S1",
+      "title": "Fictional Civil Marriage Index",
+      "type": "secondary_index",
+      "locator": "Example Archive, Vol. 1, p. 42",
+      "accessStatus": "inspected"
+    },
+    "S2": {
+      "id": "S2",
+      "title": "Fictional Vilna Revision List (Example)",
+      "type": "primary_scan",
+      "locator": "Example Fond 1, ap. 1, b. 12, img 88, HH 14",
+      "accessStatus": "inspected"
+    }
+  },
+  "conflicts": [
+    {
+      "id": "C1",
+      "personId": "I4",
+      "field": "birth.year",
+      "values": [
+        { "value": "1928", "source": "Grave card" },
+        { "value": "1926", "source": "Immigration manifest" }
+      ],
+      "status": "open",
+      "nextTest": "Check original Vilna birth register."
+    }
+  ],
+  "candidates": {
+    "CAND_1": {
+      "name": "Possible Grandfather (Fictional Lead)",
+      "proposedLinkTo": "I8",
+      "confidence": "speculative",
+      "reason": "Shares surname and town in an 1874 tax list, but patronymic does not yet match.",
+      "nextTest": "Inspect 1858 revision list household block before linking."
+    }
+  }
+}
