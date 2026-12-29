@@ -57,7 +57,7 @@ Research Progress:
 3. **Select primary archives.** Use [archive-directory.md](references/archive-directory.md). Prefer **original record images** over indexes, and independent record creators over copies of the same index.
 4. **Search & log.** Before calling a collection a "negative," verify a **known-positive control** in the same collection to confirm your query format works. Log actual pages/frames inspected, exact query strings, filters, and blocked URLs.
 5. **Resolve identities.** Record conflicting dates/names side-by-side instead of silently overwriting. If a single-document parent link or ambiguous handwriting is decisive, seek an independent reading of the raw image before promoting it. Try **at least five materially different angles** (alternate record creator, sibling emigration/naturalization, street/house number, historical jurisdiction, postwar tracing/cemetery) before calling a dead end.
-6. **Validate & save.** Update `familyTree.json` and `katzir_tree.ged` (or `<family>_tree.ged`) following [data-contract.md](references/data-contract.md), then validate:
+6. **Validate & save.** Update `familyTree.json` and `<family>_tree.ged` following [data-contract.md](references/data-contract.md), then validate:
    ```bash
    python3 scripts/validate_tree.py path/to/familyTree.json
    ```
